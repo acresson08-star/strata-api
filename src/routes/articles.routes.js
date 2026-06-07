@@ -1,9 +1,10 @@
 import { Router } from 'express'
-import { getAll, getBySlug, getById, create, update, remove, toggleStatus, search, stats } from '../controllers/articles.controller.js'
+import { getAll, getBySlug, getById, create, update, remove, toggleStatus, search, stats, incrementViews } from '../controllers/articles.controller.js'
 import { requireAuth } from '../middlewares/auth.middleware.js'
 
 const router = Router()
 
+router.post('/id/:id/views', incrementViews)
 router.get('/search',      search)
 router.get('/stats',       requireAuth, stats)
 router.get('/',            getAll)

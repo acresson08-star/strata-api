@@ -167,10 +167,25 @@ export async function search(req, res) {
 }
 
 export async function stats(req, res) {
-  const [published, drafts, categories] = await Promise.all([
+  const [published, drafts, categories, viewsAgg] = await Promise.all([
     prisma.article.count({ where: { status: 'PUBLISHED' } }),
     prisma.article.count({ where: { status: 'DRAFT' } }),
     prisma.category.count(),
+    prisma.article.aggregate({ _sum: { views: true } }),
   ])
-  res.json({ published, drafts, categories })
+  res.json({
+    published,
+    drafts,
+    categories,
+    totalViews: viewsAgg._sum.views || 0,
+  })
+}
+
+export async function incrementViews(req, res) {
+  const article = await prisma.article.update({
+    where: { id: req.params.id },
+    data:  { views: { increment: 1 } },
+    select: { views: true }
+  })
+  res.json(article)
 }
